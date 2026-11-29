@@ -236,7 +236,7 @@
                         {} (:font-size 14)
                           :color $ hsl 230 70 70
                           :line-height |14px
-                        , nil
+                        , None
                       space-x 2
                       <> (str idx) style-ep-no
                       space-x 8
@@ -643,7 +643,7 @@
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
