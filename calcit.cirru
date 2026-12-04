@@ -171,11 +171,12 @@
         'comp-input $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-input (states)
             let
+                state-branch $ decode-map-as states $ Map Dynamic Dynamic
                 cursor $ decode-map-as
-                  .unwrap-or (&map:get states :cursor) ([])
+                  .unwrap-or (&map:get state-branch :cursor) ([])
                   List respo.schema/CoordKey
                 state $ decode-map-as
-                  .unwrap-or (&map:get states :data) (app.schema/InputState :content |)
+                  .unwrap-or (&map:get state-branch :data) (app.schema/InputState :content |)
                   , app.schema/InputState
                 content $ :content state
               div
@@ -209,7 +210,7 @@
                         scroll-view!
                     , &unit
           :examples $ []
-          :schema $ quote $ Fn respo.schema/States (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :js-ffi) (:open :decode)
         'comp-menu $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-menu (voice?)
             div
