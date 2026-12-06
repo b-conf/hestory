@@ -77,7 +77,7 @@
             :names $ {} $ :filter |filter
           :schema $ quote Trait
         'at-pattern $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn at-pattern () (new js/RegExp |@)
+          :code $ quote $ defn at-pattern () (calcit.js/new js/RegExp |@)
           :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
         'comp-avatar $ %{} 'CodeEntry (:doc |)
@@ -348,7 +348,7 @@
             :capabilities :fs-read
         'load-toml-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-toml-data ()
-            app.schema/decode-story $ tagging-edn $ to-calcit-data
+            app.schema/decode-story $ tagging-edn $ calcit.js/to-calcit-data
               toml/parse $ slurp |data/2020-08-12-template-stringify.toml
           :examples $ []
           :schema $ quote $ Fn (-> app.schema/Story) (:features :js-ffi)
@@ -413,7 +413,7 @@
               fn (target offset source)
                 hint-fn $ Fn String Number String $ -> String
                 let
-                    url $ js-cast (new js/URL target) 'js-ffi.shared/UrlHost
+                    url $ js-cast (calcit.js/new js/URL target) 'js-ffi.shared/UrlHost
                     host $ .-host url
                     name $ expect-string "|String.replace result" $ .!replace host |www. |
                   str "| link to " name "| "
@@ -446,19 +446,19 @@
         'speech! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn speech! (text cb)
             let
-                t $ js-cast (new js/window.SpeechSynthesisUtterance text) 'app.comp.container/SpeechUtteranceHost
-              set! (.-lang t) |zh-cn
-              set! (.-rate t) 1.2
+                t $ js-cast (calcit.js/new js/window.SpeechSynthesisUtterance text) 'app.comp.container/SpeechUtteranceHost
+              calcit.js/set! (.-lang t) |zh-cn
+              calcit.js/set! (.-rate t) 1.2
               let
                   voices $ js-cast (js/window.speechSynthesis.getVoices) 'app.comp.container/SpeechVoiceListHost
                   filtered $ .filter voices $ fn (voice i a)
                     includes? (.-lang voice) |zh
-                  voice-raw $ aget filtered 3
+                  voice-raw $ calcit.js/aget filtered 3
                 if (js-present? voice-raw)
-                  set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
+                  calcit.js/set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
                   js/console.warn "|no voice:" voices
               js/window.speechSynthesis.speak t
-              set! (.-on-end t)
+              calcit.js/set! (.-on-end t)
                 fn (event)
                   hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
                   js/setTimeout cb 400
@@ -544,7 +544,7 @@
             Fn app.schema/Op $ -> Unit
             -> Unit
         'url-pattern $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn url-pattern () (new js/RegExp |https?:[\w\d\/_#\.\=\?\-\%]+)
+          :code $ quote $ defn url-pattern () (calcit.js/new js/RegExp |https?:[\w\d\/_#\.\=\?\-\%]+)
           :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
@@ -615,7 +615,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             js/window.speechSynthesis.getVoices
             render-app!
             add-watch! *reel :changes $ fn (reel prev) (render-app!)
