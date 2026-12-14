@@ -114,7 +114,7 @@ test('讯飞连接失败不会记录签名地址或错误对象', async () => {
   }
 });
 function handlers(node, kind, found = []) {
-  if (c.enum_$q_(node)) return handlers(c._$n_enum_$o_nth(node, 1), kind, found);
+  if (node && typeof node === 'object' && '__enum' in node) return handlers(c._$n_enum_$o_nth(node, 1), kind, found);
   if (component_$q_(node)) return handlers(invoke_method('unwrap', component_tree(node)), kind, found);
   const events = c.get(node, t.event);
   if (invoke_method('some?', events)) {
@@ -122,9 +122,12 @@ function handlers(node, kind, found = []) {
     if (invoke_method('some?', handler)) found.push(invoke_method('unwrap', handler));
   }
   const children = c.get(node, t.children);
-  if (invoke_method('some?', children)) for (const pair of invoke_method('unwrap', children).toArray()) {
-    const child = read(pair, 'node');
-    if (invoke_method('some?', child)) handlers(invoke_method('unwrap', child), kind, found);
+  if (invoke_method('some?', children)) {
+    const childList = invoke_method('unwrap', children);
+    for (const pair of Array.isArray(childList) ? childList : childList.toArray()) {
+      const child = read(pair, 'node');
+      if (invoke_method('some?', child)) handlers(invoke_method('unwrap', child), kind, found);
+    }
   }
   return found;
 }
@@ -134,7 +137,7 @@ const capture = () => {
     operations,
     dispatch(...args) {
       assert.equal(args.length, 1);
-      assert.equal(invoke_method('unwrap', c.enum_definition(args[0])), Op);
+      assert.equal(args[0]?.__enum, Op.name);
       operations.push(args[0]);
     },
   };
