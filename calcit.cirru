@@ -156,9 +156,9 @@
                   :cursor :pointer
                 fn (e d!)
                   hint-fn $ Fn respo.schema/RespoEvent
-                    Fn app.schema/Op $ -> Unit
+                    Fn app.schema/Op (-> Unit) (:features :io :state)
                     -> Unit
-                    :features :js-ffi
+                    :features :io :js-ffi :state
                   d! $ app.schema/Op :clear
                   let
                       nodes $ js-cast (js/document.querySelectorAll |audio) 'app.comp.container/AudioNodeListHost
@@ -172,12 +172,13 @@
           :code $ quote $ defcomp comp-input (states)
             let
                 state-branch $ decode-map-as states $ Map Dynamic Dynamic
-                cursor $ decode-map-as
-                  .unwrap-or (&map:get state-branch :cursor) ([])
-                  List respo.schema/CoordKey
-                state $ decode-map-as
-                  .unwrap-or (&map:get state-branch :data) (app.schema/InputState :content |)
-                  , app.schema/InputState
+                cursor $ match (&map:get state-branch :cursor)
+                  (:some v)
+                    decode-map-as v $ List respo.schema/CoordKey
+                  (:none) ([])
+                state $ match (&map:get state-branch :data)
+                  (:some v) (decode-map-as v app.schema/InputState)
+                  (:none) (app.schema/InputState :content |)
                 content $ :content state
               div
                 {} $ :style $ .merge ui/row-middle
@@ -237,7 +238,7 @@
                         {} (:font-size 14)
                           :color $ hsl 230 70 70
                           :line-height |14px
-                        , None
+                        , nil
                       space-x 2
                       <> (str idx) style-ep-no
                       space-x 8
@@ -278,7 +279,8 @@
                           {} $ :class-name style-message-code
                           code ({})
                             <> $ trim text
-                        comp-md text $ {}
+                        div ({})
+                          comp-md text $ {}
           :examples $ []
           :schema $ quote $ Fn app.schema/Message (-> respo.schema/Component) (:features :state)
         'comp-messages $ %{} 'CodeEntry (:doc |)
@@ -326,7 +328,11 @@
           :code $ quote $ defmacro load-story (path)
             let
                 path-text $ assert-type path String
-                story $ app.schema/decode-story $ parse-cirru-edn (read-file path-text)
+                story $ match
+                  edn:parse $ read-file path-text
+                  (:ok parsed) (app.schema/decode-story-edn parsed)
+                  (:err msg)
+                    raise $ str "|Failed to parse story EDN: " msg
                 idx $ :idx story
                 title $ :title story
                 messages $ map (:messages story)
@@ -348,8 +354,17 @@
             :capabilities :fs-read
         'load-toml-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-toml-data ()
-            app.schema/decode-story $ tagging-edn $ calcit.js/to-calcit-data
-              toml/parse $ slurp |data/2020-08-12-template-stringify.toml
+            let
+                parsed-js $
+                  js-cast toml/parse $ Fn String $ -> JsObject
+                  slurp |data/2020-08-12-template-stringify.toml
+                json-text $
+                  js-cast js/JSON.stringify $ Fn JsObject $ -> String
+                  , parsed-js
+              match (json:parse json-text)
+                (:ok value) (app.schema/decode-story-json value)
+                (:err msg)
+                  raise $ str "|Failed to parse TOML story JSON: " msg
           :examples $ []
           :schema $ quote $ Fn (-> app.schema/Story) (:features :js-ffi)
         'memof1-call-nullary $ %{} 'CodeEntry (:doc |)
@@ -375,12 +390,25 @@
                   next! $ fn () $ read-content (rest messages) (inc idx) d!
                 d! $ app.schema/Op :message $ assoc msg :floor (Some idx)
                 match api-target
-                  |xunfei $ speakXunfei (santinize-voice text) next!
-                  |azure $ synthesizeAzureSpeech (santinize-voice text)
-                    .unwrap-or (get-env |azure-key) |
-                    fn $
+                  |xunfei $
+                    js-cast speakXunfei $ Fn String
+                      Fn (-> Unit) (:features :io :js-ffi)
+                      -> Unit
+                    santinize-voice text
                     , next!
-                  |audio $ requestAudioSpeech
+                  |azure $
+                    js-cast synthesizeAzureSpeech $ Fn String String
+                      Fn $ -> Unit
+                      Fn (-> Unit) (:features :io :js-ffi)
+                      -> Unit
+                    santinize-voice text
+                    .unwrap-or (get-env |azure-key) |
+                    fn () &unit
+                    , next!
+                  |audio $
+                    js-cast requestAudioSpeech $ Fn String String
+                      Fn (-> Unit) (:features :io :js-ffi)
+                      -> Unit
                     .unwrap-or (get-env |audio-host) |
                     santinize-voice text
                     , next!
@@ -391,7 +419,7 @@
           :schema $ quote $ Fn (List app.schema/Message) Number
             Fn app.schema/Op $ -> Unit
             -> Unit
-            :features :io
+            :features :io :js-ffi
         'reading-list $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def reading-list
             [] (load-story |data/2019-08-15-serverless.cirru) (load-story |data/2019-07-22-http2-perf.cirru) (load-story |data/2019-07-10-deps-lock.cirru) (load-story |data/2019-07-02-yield-syntax.cirru) (load-story |data/2019-06-06-top-level-await.cirru) (load-story |data/2019-03-21-decorator-change.cirru) (load-story |data/2018-12-07-chrome-ie.cirru) (load-story |data/2018-11-19-private-field-problem.cirru) (load-toml-data) (load-story |data/2018-11-14-js-build-speed.cirru) (load-story |data/2018-11-06-web-comps-templates.cirru) (load-story |data/2018-11-06-svelte-proposal.cirru) (load-story |data/2018-11-01-react-hooks-internals.cirru) (load-story |data/2018-10-26-react-hooks-wonder.cirru) (load-story |data/2018-10-21-react-class-syntax.cirru) (load-story |data/2018-09-27-vue-ts.cirru) (load-story |data/2018-08-23-worker-dom.cirru)
@@ -450,13 +478,28 @@
               calcit.js/set! (.-lang t) |zh-cn
               calcit.js/set! (.-rate t) 1.2
               let
-                  voices $ js-cast (js/window.speechSynthesis.getVoices) 'app.comp.container/SpeechVoiceListHost
-                  filtered $ .filter voices $ fn (voice i a)
-                    includes? (.-lang voice) |zh
-                  voice-raw $ calcit.js/aget filtered 3
-                if (js-present? voice-raw)
-                  calcit.js/set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
-                  js/console.warn "|no voice:" voices
+                  voices $ js/window.speechSynthesis.getVoices
+                when (js-present? voices)
+                  let
+                      total $ js-ffi.contract/expect-number |voices.length $ js-ffi.contract/object-field |voices voices |length
+                      selected $ loop
+                          idx 0
+                          matched 0
+                        if (>= idx total) None $ let
+                            voice-raw $ calcit.js/aget voices idx
+                          if
+                            and (js-present? voice-raw)
+                              includes?
+                                .-lang $ js-cast voice-raw 'app.comp.container/SpeechVoiceHost
+                                , |zh
+                            if (= matched 3)
+                              Some $ js-cast voice-raw 'app.comp.container/SpeechVoiceHost
+                              recur (inc idx) (inc matched)
+                            recur (inc idx) matched
+                    match selected
+                      (:some voice)
+                        calcit.js/set! (.-voice t) voice
+                      (:none) (js/console.warn "|no voice:" voices)
               js/window.speechSynthesis.speak t
               calcit.js/set! (.-on-end t)
                 fn (event)
@@ -648,8 +691,10 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                (js-cast hud! (Fn String String (-> Unit)))
+                  , |ok~ |Ok
+              (js-cast hud! (Fn String JsObject (-> Unit)))
+                , |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -756,6 +801,100 @@
                 , Story
           :examples $ []
           :schema $ quote $ Fn Input (-> Story) (:generics Input)
+        'decode-story-edn $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-story-edn (value)
+            let
+                str-field $ fn (m key)
+                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> String
+                  match
+                    get m $ EdnValue :tag key
+                    (:some v)
+                      match v
+                        (:string s) s
+                        _ |
+                    (:none) |
+                bool-field $ fn (m key)
+                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> Bool
+                  match
+                    get m $ EdnValue :tag key
+                    (:some v)
+                      match v
+                        (:bool b) b
+                        _ false
+                    (:none) false
+                opt-num-field $ fn (m key)
+                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> (Option Number)
+                  match
+                    get m $ EdnValue :tag key
+                    (:some v)
+                      match v
+                        (:number n) (Some n)
+                        _ None
+                    (:none) None
+              match value
+                (:map m)
+                  let
+                      raw-messages $ match
+                        get m $ EdnValue :tag |messages
+                        (:some v)
+                          match v
+                            (:list xs) xs
+                            _ $ raise "|Expected :messages list in story EDN"
+                        (:none) ([])
+                      messages $ map raw-messages $ fn (item)
+                        match item
+                          (:map msg)
+                            Message :author (str-field msg |author) :text (str-field msg |text) :code? (bool-field msg |code?) :floor $ opt-num-field msg |floor
+                          _ $ raise "|Expected map for story message"
+                    Story :idx (str-field m |idx) :title (str-field m |title) :messages messages
+                _ $ raise "|Expected map for story EDN"
+          :examples $ []
+          :schema $ quote $ Fn EdnValue (-> Story)
+        'decode-story-json $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-story-json (value)
+            let
+                str-field $ fn (m key)
+                  hint-fn $ Fn (Map String JsonValue) String $ -> String
+                  match (get m key)
+                    (:some v)
+                      match v
+                        (:string s) s
+                        _ |
+                    (:none) |
+                bool-field $ fn (m key)
+                  hint-fn $ Fn (Map String JsonValue) String $ -> Bool
+                  match (get m key)
+                    (:some v)
+                      match v
+                        (:bool b) b
+                        _ false
+                    (:none) false
+                opt-num-field $ fn (m key)
+                  hint-fn $ Fn (Map String JsonValue) String $ -> (Option Number)
+                  match (get m key)
+                    (:some v)
+                      match v
+                        (:number n) (Some n)
+                        _ None
+                    (:none) None
+              match value
+                (:object m)
+                  let
+                      raw-messages $ match (get m |messages)
+                        (:some v)
+                          match v
+                            (:array xs) xs
+                            _ $ raise "|Expected messages array in story JSON"
+                        (:none) ([])
+                      messages $ map raw-messages $ fn (item)
+                        match item
+                          (:object msg)
+                            Message :author (str-field msg |author) :text (str-field msg |text) :code? (bool-field msg |code?) :floor $ opt-num-field msg |floor
+                          _ $ raise "|Expected object for story message"
+                    Story :idx (str-field m |idx) :title (str-field m |title) :messages messages
+                _ $ raise "|Expected object for story JSON"
+          :examples $ []
+          :schema $ quote $ Fn JsonValue (-> Story)
         'store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def store
             Store :states
