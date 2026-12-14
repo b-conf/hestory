@@ -181,7 +181,7 @@ test('Enter uses the actual keyboard host, prevents default and sends/clears wit
     assert.equal(prevented, 1);
     assert.equal(operations.length, 2);
     const next = operations.reduce((state, operation) => updater(state, operation, 'fixture', 0), store);
-    const message = c.option_$o_unwrap(c.first(read(next, 'messages')));
+    const message = c.option_$o_unwrap(c.get(read(next, 'messages'), 0));
     assert.equal(read(message, 'author'), 'Me');
     assert.equal(read(message, 'text'), 'Reply from target');
     assert.equal(read(read(read(read(next, 'states'), 'input'), 'data'), 'content'), '');
@@ -238,7 +238,7 @@ test('actual clear callback removes audio nodes and cancels speech with a zero-p
   const { operations, dispatch } = capture();
   try {
     globalThis.window = { speechSynthesis: { cancel() { cancelled++; } } };
-    globalThis.document = { querySelectorAll(selector) { assert.equal(selector, 'audio'); return [{ remove() { removed++; } }]; } };
+    globalThis.document = { querySelectorAll(selector) { assert.equal(selector, 'audio'); const items = [{ remove() { removed++; } }]; return { forEach(fn) { items.forEach(fn); } }; } };
     const callbacks = handlers(app.comp_header(), t.click);
     assert.equal(callbacks.length, 2);
     callbacks[1](null, dispatch);
@@ -280,7 +280,7 @@ test('actual native speech queues messages with one Enum and retains Chinese spe
     globalThis.setTimeout = (fn, delay) => { delays.push(delay); if (delay === 400) fn(); return 1; };
     app.read_content(c._$L_(decode_message(map(t.author, 'Alice', t.text, 'First')), decode_message(map(t.author, 'Bob', t.text, 'Second'))), 0, dispatch);
     const firstState = updater(store, operations[0], 'fixture', 0);
-    assert.equal(read(c.option_$o_unwrap(c.first(read(firstState, 'messages'))), 'text'), 'First');
+    assert.equal(read(c.option_$o_unwrap(c.get(read(firstState, 'messages'), 0)), 'text'), 'First');
     assert.equal(utterances[0].lang, 'zh-cn');
     assert.equal(utterances[0].rate, 1.2);
     assert.equal(utterances[0].voice.i, 3);

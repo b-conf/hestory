@@ -481,17 +481,25 @@
                   voices $ js/window.speechSynthesis.getVoices
                 when (js-present? voices)
                   let
-                      filter-call $ js-cast js/Array.prototype.filter.call $ Fn JsObject
-                        Fn JsObject (-> Bool) (:features :js-ffi)
-                        -> JsObject
-                      filtered $ filter-call voices $ fn (voice)
-                        includes?
-                          .-lang $ js-cast voice 'app.comp.container/SpeechVoiceHost
-                          , |zh
-                      voice-raw $ calcit.js/aget filtered 3
-                    if (js-present? voice-raw)
-                      calcit.js/set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
-                      js/console.warn "|no voice:" voices
+                      total $ js-ffi.contract/expect-number |voices.length $ calcit.js/js-get voices |length
+                      selected $ loop
+                          idx 0
+                          matched 0
+                        if (>= idx total) None $ let
+                            voice-raw $ calcit.js/aget voices idx
+                          if
+                            and (js-present? voice-raw)
+                              includes?
+                                .-lang $ js-cast voice-raw 'app.comp.container/SpeechVoiceHost
+                                , |zh
+                            if (= matched 3)
+                              Some $ js-cast voice-raw 'app.comp.container/SpeechVoiceHost
+                              recur (inc idx) (inc matched)
+                            recur (inc idx) matched
+                    match selected
+                      (:some voice)
+                        calcit.js/set! (.-voice t) voice
+                      (:none) (js/console.warn "|no voice:" voices)
               js/window.speechSynthesis.speak t
               calcit.js/set! (.-on-end t)
                 fn (event)
