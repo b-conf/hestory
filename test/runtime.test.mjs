@@ -223,7 +223,7 @@ test('actual menu callback preserves the selected history without enabling speec
       const { operations, dispatch } = capture();
       callback(null, dispatch);
       const next = updater(store, operations[0], 'fixture', 0);
-      const messages = read(invoke_method('unwrap', c.nth(app.reading_list, index)), 'messages');
+      const messages = read(invoke_method('unwrap', c.get(app.reading_list, index)), 'messages');
       assert.equal(read(next, 'messages'), messages);
       assert.doesNotThrow(() => make_string(app.comp_messages(messages)));
     });
