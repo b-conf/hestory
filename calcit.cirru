@@ -481,7 +481,7 @@
                   voices $ js/window.speechSynthesis.getVoices
                 when (js-present? voices)
                   let
-                      total $ js-ffi.contract/expect-number |voices.length $ calcit.js/js-get voices |length
+                      total $ js-ffi.contract/expect-number |voices.length $ js-ffi.contract/object-field |voices voices |length
                       selected $ loop
                           idx 0
                           matched 0
