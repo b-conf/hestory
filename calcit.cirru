@@ -478,13 +478,20 @@
               calcit.js/set! (.-lang t) |zh-cn
               calcit.js/set! (.-rate t) 1.2
               let
-                  voices $ js-cast (js/window.speechSynthesis.getVoices) 'app.comp.container/SpeechVoiceListHost
-                  filtered $ .filter voices $ fn (voice i a)
-                    includes? (.-lang voice) |zh
-                  voice-raw $ calcit.js/aget filtered 3
-                if (js-present? voice-raw)
-                  calcit.js/set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
-                  js/console.warn "|no voice:" voices
+                  voices $ js/window.speechSynthesis.getVoices
+                when (js-present? voices)
+                  let
+                      filter-call $ js-cast js/Array.prototype.filter.call $ Fn JsObject
+                        Fn JsObject (-> Bool) (:features :js-ffi)
+                        -> JsObject
+                      filtered $ filter-call voices $ fn (voice)
+                        includes?
+                          .-lang $ js-cast voice 'app.comp.container/SpeechVoiceHost
+                          , |zh
+                      voice-raw $ calcit.js/aget filtered 3
+                    if (js-present? voice-raw)
+                      calcit.js/set! (.-voice t) (js-cast voice-raw 'app.comp.container/SpeechVoiceHost)
+                      js/console.warn "|no voice:" voices
               js/window.speechSynthesis.speak t
               calcit.js/set! (.-on-end t)
                 fn (event)
