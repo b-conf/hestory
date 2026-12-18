@@ -117,7 +117,7 @@
                       :style $ {} (:cursor :pointer) (:font-family ui/font-fancy)
                         :color $ if voice? (hsl 240 60 60) (hsl 0 0 80)
                       :on-click $ fn (e d!)
-                        hint-fn $ Fn respo.schema/RespoEvent
+                        fn-type $ Fn respo.schema/RespoEvent
                           Fn app.schema/Op $ -> Unit
                           -> Unit
                         d! $ app.schema/Op :states cursor $ assoc state :voice? (not voice?)
@@ -141,7 +141,7 @@
               span $ {}
               span
                 {} $ :on-click $ fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op $ -> Unit
                     -> Unit
                     :features :js-ffi
@@ -155,7 +155,7 @@
                   :vertical-align :middle
                   :cursor :pointer
                 fn (e d!)
-                  hint-fn $ Fn respo.schema/RespoEvent
+                  fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op (-> Unit) (:features :io :state)
                     -> Unit
                     :features :io :js-ffi :state
@@ -188,14 +188,14 @@
                 textarea $ {} (:value content) (:placeholder |Reply...)
                   :style $ .merge ui/textarea ui/expand $ {} (:height 40) (:line-height |24px) (:border :none)
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     d! $ app.schema/Op :states cursor $ assoc state :content
                       expect-string |input.value $ :value e
                   :autofocus true
                   :on-keydown $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn app.schema/Op $ -> Unit
                       -> Unit
                     let
@@ -228,7 +228,7 @@
                       {}
                         :class-name $ str-spaced css/row-middle |hover-item style-entry
                         :on-click $ fn (e d!)
-                          hint-fn $ Fn respo.schema/RespoEvent
+                          fn-type $ Fn respo.schema/RespoEvent
                             Fn app.schema/Op $ -> Unit
                             -> Unit
                             :features :js-ffi
@@ -303,6 +303,14 @@
               space-y 80
           :examples $ []
           :schema $ quote $ Fn (List app.schema/Message) (-> respo.schema/Component) (:features :state)
+        'decode-story-edn-text $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-story-edn-text (text)
+            match (edn:parse text)
+              (:ok parsed) (app.schema/decode-story-edn parsed)
+              (:err msg)
+                raise $ str "|Failed to parse story EDN: " msg
+          :examples $ []
+          :schema $ quote $ Fn String (-> app.schema/Story)
         'effect-render-icon $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defeffect effect-render-icon (label) (action el at?)
             match action
@@ -326,38 +334,16 @@
           :schema $ quote $ Fn String JsObject ReplaceValue (-> String) (:features :js-ffi)
         'load-story $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro load-story (path)
-            let
-                path-text $ assert-type path String
-                story $ match
-                  edn:parse $ read-file path-text
-                  (:ok parsed) (app.schema/decode-story-edn parsed)
-                  (:err msg)
-                    raise $ str "|Failed to parse story EDN: " msg
-                idx $ :idx story
-                title $ :title story
-                messages $ map (:messages story)
-                  fn (message)
-                    let
-                        author $ :author message
-                        body $ :text message
-                        code? $ :code? message
-                        floor-form $ match (:floor message)
-                          (:some number)
-                            quasiquote $ calcit.core/Option :some ~number
-                          (:none)
-                            quote $ calcit.core/Option :none
-                      quasiquote $ app.schema/Message :author ~author :text ~body :code? ~code? :floor ~floor-form
-              quasiquote $ app.schema/Story :idx ~idx :title ~title :messages $ [] ~@messages
+            quasiquote $ app.comp.container/decode-story-edn-text $ include-text ~path
           :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr app.schema/Story
-            :capabilities :fs-read
         'load-toml-data $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn load-toml-data ()
             let
                 parsed-js $
                   js-cast toml/parse $ Fn String $ -> JsObject
-                  slurp |data/2020-08-12-template-stringify.toml
+                  include-text |data/2020-08-12-template-stringify.toml
                 json-text $
                   js-cast js/JSON.stringify $ Fn JsObject $ -> String
                   , parsed-js
@@ -439,7 +425,7 @@
               js-replace text (at-pattern) "| at "
               url-pattern
               fn (target offset source)
-                hint-fn $ Fn String Number String $ -> String
+                fn-type $ Fn String Number String $ -> String
                 let
                     url $ js-cast (calcit.js/new js/URL target) 'js-ffi.shared/UrlHost
                     host $ .-host url
@@ -464,13 +450,6 @@
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
-        'slurp $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defmacro slurp (path)
-            read-file $ assert-type path String
-          :examples $ []
-          :schema $ quote $ Macro Syntax
-            -> $ Expr String
-            :capabilities :fs-read
         'speech! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn speech! (text cb)
             let
@@ -503,7 +482,7 @@
               js/window.speechSynthesis.speak t
               calcit.js/set! (.-on-end t)
                 fn (event)
-                  hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
+                  fn-type $ Fn JsObject (-> Unit) (:features :js-ffi)
                   js/setTimeout cb 400
                   , &unit
             , &unit
@@ -639,9 +618,9 @@
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!)
                   :timestamp $ date-now-snapshot
-            , &unit
+            render-app!
           :examples $ []
-          :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op)
             when
@@ -654,14 +633,13 @@
               apply-op! op
               raise "|Unknown UI event; reload after upgrading the application"
           :examples $ []
-          :schema $ quote $ Fn schema/Op (-> Unit) (:features :js-ffi :state)
+          :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
             js/window.speechSynthesis.getVoices
             render-app!
-            add-watch! *reel :changes $ fn (reel prev) (render-app!)
             listen-devtools! |k on-control!
             js/window.addEventListener |beforeunload $ fn (event) (js/speechSynthesis.cancel)
             println "|App started."
@@ -676,7 +654,7 @@
         'on-control! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-control! (control) (apply-op! control)
           :examples $ []
-          :schema $ quote $ Fn typed/Control (-> Unit) (:features :state)
+          :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-storage! ()
             js-ffi.browser/storage-set!
@@ -688,9 +666,9 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ typed/refresh updater @*reel schema/store
+                render-app!
                 (js-cast hud! (Fn String String (-> Unit)))
                   , |ok~ |Ok
               (js-cast hud! (Fn String JsObject (-> Unit)))
@@ -805,7 +783,7 @@
           :code $ quote $ defn decode-story-edn (value)
             let
                 str-field $ fn (m key)
-                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> String
+                  fn-type $ Fn (Map EdnValue EdnValue) String $ -> String
                   match
                     get m $ EdnValue :tag key
                     (:some v)
@@ -814,7 +792,7 @@
                         _ |
                     (:none) |
                 bool-field $ fn (m key)
-                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> Bool
+                  fn-type $ Fn (Map EdnValue EdnValue) String $ -> Bool
                   match
                     get m $ EdnValue :tag key
                     (:some v)
@@ -823,7 +801,7 @@
                         _ false
                     (:none) false
                 opt-num-field $ fn (m key)
-                  hint-fn $ Fn (Map EdnValue EdnValue) String $ -> (Option Number)
+                  fn-type $ Fn (Map EdnValue EdnValue) String $ -> (Option Number)
                   match
                     get m $ EdnValue :tag key
                     (:some v)
@@ -854,7 +832,7 @@
           :code $ quote $ defn decode-story-json (value)
             let
                 str-field $ fn (m key)
-                  hint-fn $ Fn (Map String JsonValue) String $ -> String
+                  fn-type $ Fn (Map String JsonValue) String $ -> String
                   match (get m key)
                     (:some v)
                       match v
@@ -862,7 +840,7 @@
                         _ |
                     (:none) |
                 bool-field $ fn (m key)
-                  hint-fn $ Fn (Map String JsonValue) String $ -> Bool
+                  fn-type $ Fn (Map String JsonValue) String $ -> Bool
                   match (get m key)
                     (:some v)
                       match v
@@ -870,7 +848,7 @@
                         _ false
                     (:none) false
                 opt-num-field $ fn (m key)
-                  hint-fn $ Fn (Map String JsonValue) String $ -> (Option Number)
+                  fn-type $ Fn (Map String JsonValue) String $ -> (Option Number)
                   match (get m key)
                     (:some v)
                       match v
