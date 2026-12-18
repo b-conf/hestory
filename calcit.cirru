@@ -618,7 +618,9 @@
               (app.schema/Op action)
                 typed/record-op updater @*reel action (generate-id!)
                   :timestamp $ date-now-snapshot
-            render-app!
+            when
+              not $ js-nullish? js/globalThis.document
+              render-app!
           :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
         'dispatch! $ %{} 'CodeEntry (:doc |)
