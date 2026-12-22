@@ -3,90 +3,79 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :feature-policy $ {} $ :js-ffi :error
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |respo-markdown.calcit/ |reel.calcit/ |respo-feather.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'AudioNodeHost $ %{} 'CodeEntry (:doc |)
+        'AudioNodeHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AudioNodeHost
             .remove! $ Fn app.comp.container/AudioNodeHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :remove! |remove
           :schema $ quote Trait
-        'AudioNodeListHost $ %{} 'CodeEntry (:doc |)
+        'AudioNodeListHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AudioNodeListHost
             .for-each! $ Fn app.comp.container/AudioNodeListHost
               Fn app.comp.container/AudioNodeHost Number app.comp.container/AudioNodeListHost $ -> Unit
               -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :for-each! |forEach
           :schema $ quote Trait
-        'InputKeyboardEventHost $ %{} 'CodeEntry (:doc |)
+        'InputKeyboardEventHost $ %{} 'CodeEntry
           :code $ quote $ deftrait InputKeyboardEventHost (:key 'String)
             :target $ JsNullish js-ffi.browser/DomInputHost
             .prevent-default! $ Fn app.comp.container/InputKeyboardEventHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :prevent-default! |preventDefault
           :schema $ quote Trait
-        'ReplaceValue $ %{} 'CodeEntry (:doc |)
+        'ReplaceValue $ %{} 'CodeEntry
           :code $ quote $ defunion ReplaceValue String
             Fn String Number String $ -> String
-          :examples $ []
           :schema $ quote UnionDef
-        'ScrollChildHost $ %{} 'CodeEntry (:doc |)
+        'ScrollChildHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ScrollChildHost
             .scroll-into-view! $ Fn app.comp.container/ScrollChildHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :scroll-into-view! |scrollIntoView
           :schema $ quote Trait
-        'ScrollTargetHost $ %{} 'CodeEntry (:doc |)
+        'ScrollTargetHost $ %{} 'CodeEntry
           :code $ quote $ deftrait ScrollTargetHost
             :lastElementChild $ JsNullish app.comp.container/ScrollChildHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'SpeechUtteranceHost $ %{} 'CodeEntry (:doc |)
+        'SpeechUtteranceHost $ %{} 'CodeEntry
           :code $ quote $ deftrait SpeechUtteranceHost (:lang 'String) (:rate 'Number)
             :voice $ JsNullish app.comp.container/SpeechVoiceHost
             :on-end $ JsNullish $ Fn JsObject (-> Unit)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:lang |lang) (:on-end |onend) (:rate |rate) (:voice |voice)
             :writable $ #{} :lang :on-end :rate :voice
           :schema $ quote Trait
-        'SpeechVoiceHost $ %{} 'CodeEntry (:doc |)
+        'SpeechVoiceHost $ %{} 'CodeEntry
           :code $ quote $ deftrait SpeechVoiceHost (:lang 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :lang |lang
           :schema $ quote Trait
-        'SpeechVoiceListHost $ %{} 'CodeEntry (:doc |)
+        'SpeechVoiceListHost $ %{} 'CodeEntry
           :code $ quote $ deftrait SpeechVoiceListHost
             .filter $ Fn app.comp.container/SpeechVoiceListHost
               Fn app.comp.container/SpeechVoiceHost Number app.comp.container/SpeechVoiceListHost $ -> Bool
               -> app.comp.container/SpeechVoiceListHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :filter |filter
           :schema $ quote Trait
-        'at-pattern $ %{} 'CodeEntry (:doc |)
+        'at-pattern $ %{} 'CodeEntry
           :code $ quote $ defn at-pattern () (calcit.js/new js/RegExp |@)
-          :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
-        'comp-avatar $ %{} 'CodeEntry (:doc |)
+        'comp-avatar $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-avatar (label)
             [] (effect-render-icon label)
               div $ {} $ :class-name style-avatar
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Component)
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -129,12 +118,11 @@
                   if dev?
                     Some $ comp-typed-reel (>> states :reel) reel ({}) on-control
                     , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State app.schema/Op app.schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :state
-        'comp-header $ %{} 'CodeEntry (:doc |)
+        'comp-header $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-header ()
             div
               {} $ :class-name $ str-spaced css/row-parted style-header
@@ -166,9 +154,8 @@
                       .remove! $ js-cast node 'app.comp.container/AudioNodeHost
                   js/window.speechSynthesis.cancel
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component) (:features :js-ffi)
-        'comp-input $ %{} 'CodeEntry (:doc |)
+        'comp-input $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-input (states)
             let
                 state-branch $ decode-map-as states $ Map Dynamic Dynamic
@@ -210,9 +197,8 @@
                         d! $ app.schema/Op :states cursor $ assoc state :content |
                         scroll-view!
                     , &unit
-          :examples $ []
           :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :js-ffi) (:open :decode)
-        'comp-menu $ %{} 'CodeEntry (:doc |)
+        'comp-menu $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-menu (voice?)
             div
               {}
@@ -248,9 +234,8 @@
                         str $ .len messages
                         , style-message-count
               space-y 80
-          :examples $ []
           :schema $ quote $ Fn Bool (-> respo.schema/Component) (:features :io :js-ffi)
-        'comp-message $ %{} 'CodeEntry (:doc |)
+        'comp-message $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-message (content)
             let
                 author $ :author content
@@ -281,9 +266,8 @@
                             <> $ trim text
                         div ({})
                           comp-md text $ {}
-          :examples $ []
           :schema $ quote $ Fn app.schema/Message (-> respo.schema/Component) (:features :state)
-        'comp-messages $ %{} 'CodeEntry (:doc |)
+        'comp-messages $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-messages (messages)
             div
               {} $ :class-name css/expand
@@ -301,17 +285,15 @@
                     :font-style :italic
                 , None
               space-y 80
-          :examples $ []
           :schema $ quote $ Fn (List app.schema/Message) (-> respo.schema/Component) (:features :state)
-        'decode-story-edn-text $ %{} 'CodeEntry (:doc |)
+        'decode-story-edn-text $ %{} 'CodeEntry
           :code $ quote $ defn decode-story-edn-text (text)
             match (edn:parse text)
               (:ok parsed) (app.schema/decode-story-edn parsed)
               (:err msg)
                 raise $ str "|Failed to parse story EDN: " msg
-          :examples $ []
           :schema $ quote $ Fn String (-> app.schema/Story)
-        'effect-render-icon $ %{} 'CodeEntry (:doc |)
+        'effect-render-icon $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-render-icon (label) (action el at?)
             match action
               :mount $ let
@@ -323,22 +305,19 @@
                   svg $ .!querySelector el |svg
                 jdenticon/update svg label
               _ &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> respo.schema/Effect) (:features :js-ffi)
-        'js-replace $ %{} 'CodeEntry (:doc |)
+        'js-replace $ %{} 'CodeEntry
           :code $ quote $ defn js-replace (text pattern replacement)
             expect-string "|String.replace result" $ match replacement
               (String literal) (.!replace text pattern literal)
               (Fn callback) (.!replace text pattern callback)
-          :examples $ []
           :schema $ quote $ Fn String JsObject ReplaceValue (-> String) (:features :js-ffi)
-        'load-story $ %{} 'CodeEntry (:doc |)
+        'load-story $ %{} 'CodeEntry
           :code $ quote $ defmacro load-story (path)
             quasiquote $ app.comp.container/decode-story-edn-text $ include-text ~path
-          :examples $ []
           :schema $ quote $ Macro Syntax
             -> $ Expr app.schema/Story
-        'load-toml-data $ %{} 'CodeEntry (:doc |)
+        'load-toml-data $ %{} 'CodeEntry
           :code $ quote $ defn load-toml-data ()
             let
                 parsed-js $
@@ -351,22 +330,19 @@
                 (:ok value) (app.schema/decode-story-json value)
                 (:err msg)
                   raise $ str "|Failed to parse TOML story JSON: " msg
-          :examples $ []
           :schema $ quote $ Fn (-> app.schema/Story) (:features :js-ffi)
-        'memof1-call-nullary $ %{} 'CodeEntry (:doc |)
+        'memof1-call-nullary $ %{} 'CodeEntry
           :code $ quote $ defn memof1-call-nullary (f) (respo.memo/memo-comp-by :header f)
-          :examples $ []
           :schema $ quote $ Fn
             Fn $ -> respo.schema/Component
             -> respo.schema/Component
             :features :state
-        'memof1-call-unary $ %{} 'CodeEntry (:doc |)
+        'memof1-call-unary $ %{} 'CodeEntry
           :code $ quote $ defn memof1-call-unary (f arg) (respo.memo/memo-comp-by :header f arg)
-          :examples $ []
           :schema $ quote $ Fn
             Fn A (-> respo.schema/Component) (:features :io)
             , A (-> respo.schema/Component) (:generics A) (:features :io :state)
-        'read-content $ %{} 'CodeEntry (:doc |)
+        'read-content $ %{} 'CodeEntry
           :code $ quote $ defn read-content (messages idx d!)
             when
               not $ empty? messages
@@ -401,12 +377,11 @@
                   _ $ speech! (santinize-voice text) next!
                 scroll-view!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (List app.schema/Message) Number
             Fn app.schema/Op $ -> Unit
             -> Unit
             :features :io :js-ffi
-        'reading-list $ %{} 'CodeEntry (:doc |)
+        'reading-list $ %{} 'CodeEntry
           :code $ quote $ def reading-list
             [] (load-story |data/2019-08-15-serverless.cirru) (load-story |data/2019-07-22-http2-perf.cirru) (load-story |data/2019-07-10-deps-lock.cirru) (load-story |data/2019-07-02-yield-syntax.cirru) (load-story |data/2019-06-06-top-level-await.cirru) (load-story |data/2019-03-21-decorator-change.cirru) (load-story |data/2018-12-07-chrome-ie.cirru) (load-story |data/2018-11-19-private-field-problem.cirru) (load-toml-data) (load-story |data/2018-11-14-js-build-speed.cirru) (load-story |data/2018-11-06-web-comps-templates.cirru) (load-story |data/2018-11-06-svelte-proposal.cirru) (load-story |data/2018-11-01-react-hooks-internals.cirru) (load-story |data/2018-10-26-react-hooks-wonder.cirru) (load-story |data/2018-10-21-react-class-syntax.cirru) (load-story |data/2018-09-27-vue-ts.cirru) (load-story |data/2018-08-23-worker-dom.cirru)
               load-story |data/2018-07-21-algebraic-interrupts-early.cirru
@@ -417,9 +392,8 @@
               load-story |data/2018-06-15-vue-stars.cirru
               load-story |data/2018-05-11-layered-apis.cirru
               load-story |data/2018-07-23-demo.cirru
-          :examples $ []
           :schema $ quote $ List app.schema/Story
-        'santinize-voice $ %{} 'CodeEntry (:doc |)
+        'santinize-voice $ %{} 'CodeEntry
           :code $ quote $ defn santinize-voice (text)
             js-replace
               js-replace text (at-pattern) "| at "
@@ -431,9 +405,8 @@
                     host $ .-host url
                     name $ expect-string "|String.replace result" $ .!replace host |www. |
                   str "| link to " name "| "
-          :examples $ []
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
-        'scroll-view! $ %{} 'CodeEntry (:doc |)
+        'scroll-view! $ %{} 'CodeEntry
           :code $ quote $ defn scroll-view! ()
             js/setTimeout
               fn () $ let
@@ -448,9 +421,8 @@
                         .scroll-into-view! child
               , 100
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi)
-        'speech! $ %{} 'CodeEntry (:doc |)
+        'speech! $ %{} 'CodeEntry
           :code $ quote $ defn speech! (text cb)
             let
                 t $ js-cast (calcit.js/new js/window.SpeechSynthesisUtterance text) 'app.comp.container/SpeechUtteranceHost
@@ -486,69 +458,60 @@
                   js/setTimeout cb 400
                   , &unit
             , &unit
-          :examples $ []
           :schema $ quote $ Fn String
             Fn $ -> Unit
             -> Unit
             :features :js-ffi
-        'style-avatar $ %{} 'CodeEntry (:doc |)
+        'style-avatar $ %{} 'CodeEntry
           :code $ quote $ defstyle style-avatar
             {} $ |& $ {} (:width 40) (:height 40)
               :border $ str "|1px solid " $ hsl 0 0 90
               :border-radius |2px
-          :examples $ []
           :schema $ quote String
-        'style-entry $ %{} 'CodeEntry (:doc |)
+        'style-entry $ %{} 'CodeEntry
           :code $ quote $ defstyle style-entry
             {} $ |& $ {} (:cursor :pointer) (:padding "|0 8px")
-          :examples $ []
           :schema $ quote String
-        'style-ep-no $ %{} 'CodeEntry (:doc |)
+        'style-ep-no $ %{} 'CodeEntry
           :code $ quote $ defstyle style-ep-no
             {} $ |& $ {}
               :color $ hsl 0 0 70
               :font-size 12
               :font-family ui/font-code
-          :examples $ []
           :schema $ quote String
-        'style-floor $ %{} 'CodeEntry (:doc |)
+        'style-floor $ %{} 'CodeEntry
           :code $ quote $ defstyle style-floor
             {} $ |& $ {} (:font-size 10)
               :color $ hsl 0 0 80
               :font-family ui/font-code
-          :examples $ []
           :schema $ quote String
-        'style-header $ %{} 'CodeEntry (:doc |)
+        'style-header $ %{} 'CodeEntry
           :code $ quote $ defstyle style-header
             {} $ |& $ {} (:padding "|4px 6px") (:font-weight 300) (:font-size 16)
               :background-color $ hsl 0 0 97
               :border-bottom $ str "|1px solid " $ hsl 0 0 90
-          :examples $ []
           :schema $ quote String
-        'style-message $ %{} 'CodeEntry (:doc |)
+        'style-message $ %{} 'CodeEntry
           :code $ quote $ defstyle style-message
             {} $ |& $ {}
               :color $ hsl 0 0 40
               :font-size 16
               :line-height |24px
-          :examples $ []
           :schema $ quote String
-        'style-message-area $ %{} 'CodeEntry (:doc |)
+        'style-message-area $ %{} 'CodeEntry
           :code $ quote $ defstyle style-message-area
             {} $ |& $ {}
               :color $ hsl 0 0 70
               :font-size 12
               :line-height |18px
-          :examples $ []
           :schema $ quote String
-        'style-message-code $ %{} 'CodeEntry (:doc |)
+        'style-message-code $ %{} 'CodeEntry
           :code $ quote $ defstyle style-message-code
             {} $ |& $ {} (:font-size 14) (:margin 0) (:border-radius |4px)
               :border $ str "|1px solid " $ hsl 0 0 90
               :padding "|6px 8px"
-          :examples $ []
           :schema $ quote String
-        'style-message-count $ %{} 'CodeEntry (:doc |)
+        'style-message-count $ %{} 'CodeEntry
           :code $ quote $ defstyle style-message-count
             {} $ |& $ {} (:font-size 12)
               :background-color $ hsl 200 60 85
@@ -556,62 +519,54 @@
               :padding "|0px 5px"
               :border-radius |8px
               :line-height |16px
-          :examples $ []
           :schema $ quote String
-        'swap-messages $ %{} 'CodeEntry (:doc |)
+        'swap-messages $ %{} 'CodeEntry
           :code $ quote $ defn swap-messages (messages d!)
             d! $ app.schema/Op :swap-messages messages
-          :examples $ []
           :schema $ quote $ Fn (List app.schema/Message)
             Fn app.schema/Op $ -> Unit
             -> Unit
-        'url-pattern $ %{} 'CodeEntry (:doc |)
+        'url-pattern $ %{} 'CodeEntry
           :code $ quote $ defn url-pattern () (calcit.js/new js/RegExp |https?:[\w\d\/_#\.\=\?\-\%]+)
-          :examples $ []
           :schema $ quote $ Fn (-> JsObject) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require (respo-ui.core :as ui) (respo-ui.css :as css)
-            respo.css :refer $ defstyle
-            respo-ui.core :refer $ hsl
-            respo.core :refer $ defcomp defeffect <> >> a div button textarea span input list-> create-element pre code
-            respo.comp.space :refer $ space-x space-y
-            respo-md.comp.md :refer $ comp-md
-            app.config :refer $ dev? api-target
-            |jdenticon :as jdenticon
-            |../xunfei/sdk :refer $ speakXunfei
-            |../assets/play-azure :refer $ synthesizeAzureSpeech
-            |../assets/play-audio :refer $ requestAudioSpeech
-            feather.core :refer $ comp-icon comp-i
-            |toml :as toml
-            js-ffi.contract :refer $ expect-string
-            reel.comp.reel :refer $ comp-typed-reel
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require (respo-ui.core :as ui) (respo-ui.css :as css)
+          respo.css :refer $ defstyle
+          respo-ui.core :refer $ hsl
+          respo.core :refer $ defcomp defeffect <> >> a div button textarea span input list-> create-element pre code
+          respo.comp.space :refer $ space-x space-y
+          respo-md.comp.md :refer $ comp-md
+          app.config :refer $ dev? api-target
+          |jdenticon :as jdenticon
+          |../xunfei/sdk :refer $ speakXunfei
+          |../assets/play-azure :refer $ synthesizeAzureSpeech
+          |../assets/play-audio :refer $ requestAudioSpeech
+          feather.core :refer $ comp-icon comp-i
+          |toml :as toml
+          js-ffi.contract :refer $ expect-string
+          reel.comp.reel :refer $ comp-typed-reel
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'api-target $ %{} 'CodeEntry (:doc |)
+        'api-target $ %{} 'CodeEntry
           :code $ quote $ def api-target
             .unwrap-or (get-env |api-target) |speech
-          :examples $ []
           :schema $ quote String
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |dev
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} $ :storage-key |hestory
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (typed/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (typed/State schema/Op schema/Store)
-        'apply-op! $ %{} 'CodeEntry (:doc |)
+        'apply-op! $ %{} 'CodeEntry
           :code $ quote $ defn apply-op! (op)
             reset! *reel $ match op
               (reel.typed/Control control) (typed/apply-control updater @*reel control)
@@ -621,9 +576,8 @@
             when
               not $ js-nullish? js/globalThis.document
               render-app!
-          :examples $ []
           :schema $ quote $ Fn schema/ResolvedOp (-> Unit) (:features :io :js-ffi :state)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when
               and config/dev? $ match op
@@ -634,9 +588,8 @@
               = (Some schema/Op) (enum-definition op)
               apply-op! op
               raise "|Unknown UI event; reload after upgrading the application"
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
             if config/dev? $ calcit.js/load-console-formatter!
@@ -645,27 +598,23 @@
             listen-devtools! |k on-control!
             js/window.addEventListener |beforeunload $ fn (event) (js/speechSynthesis.cancel)
             println "|App started."
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ defn mount-target ()
             narrow-element $ .unwrap $ query-selector |.app
-          :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn (-> respo.dom/DomElement) (:features :js-ffi)
-        'on-control! $ %{} 'CodeEntry (:doc |)
+        'on-control! $ %{} 'CodeEntry
           :code $ quote $ defn on-control! (control) (apply-op! control)
-          :examples $ []
           :schema $ quote $ Fn typed/Control (-> Unit) (:features :io :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             js-ffi.browser/storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ :store @*reel
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -676,87 +625,74 @@
               (js-cast hud! (Fn String JsObject (-> Unit)))
                 , |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             with-memo-frame $ fn () $ render! (mount-target) (comp-container @*reel on-control!) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'repeat! $ %{} 'CodeEntry (:doc |)
+        'repeat! $ %{} 'CodeEntry
           :code $ quote $ defn repeat! (duration cb)
             js/setTimeout
               fn () (cb)
                 repeat! (* 1000 duration) cb
               * 1000 duration
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Number
             Fn $ -> Unit
             -> Unit
             :features :js-ffi
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render! clear-cache!
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            reel.util :refer $ listen-devtools!
-            app.config :as config
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            reel.typed :as typed
-            js-ffi.shared :refer $ date-now-snapshot
-            respo.ffi.browser :refer $ narrow-element
-            js-ffi.browser :refer $ query-selector
-            respo.memo :refer $ with-memo-frame
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render! clear-cache!
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          reel.util :refer $ listen-devtools!
+          app.config :as config
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          reel.typed :as typed
+          js-ffi.shared :refer $ date-now-snapshot
+          respo.ffi.browser :refer $ narrow-element
+          js-ffi.browser :refer $ query-selector
+          respo.memo :refer $ with-memo-frame
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'ControlState $ %{} 'CodeEntry (:doc |)
+        'ControlState $ %{} 'CodeEntry
           :code $ quote $ defunion ControlState VoiceState InputState
-          :examples $ []
           :schema $ quote UnionDef
-        'InputState $ %{} 'CodeEntry (:doc |)
+        'InputState $ %{} 'CodeEntry
           :code $ quote $ defstruct InputState (:content String)
-          :examples $ []
           :schema $ quote StructDef
-        'Message $ %{} 'CodeEntry (:doc |)
+        'Message $ %{} 'CodeEntry
           :code $ quote $ defstruct Message (:author String) (:text String) (:code? Bool)
             :floor $ Option Number
-          :examples $ []
           :schema $ quote StructDef
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) app.schema/ControlState
             :message app.schema/Message
             :swap-messages $ List app.schema/Message
             :clear
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'ResolvedOp $ %{} 'CodeEntry (:doc |)
+        'ResolvedOp $ %{} 'CodeEntry
           :code $ quote $ defunion ResolvedOp app.schema/Op reel.typed/Control
-          :examples $ []
           :schema $ quote UnionDef
-        'StateValue $ %{} 'CodeEntry (:doc |)
+        'StateValue $ %{} 'CodeEntry
           :code $ quote $ defunion StateValue ControlState (List respo.schema/CoordKey) (Map respo.schema/CoordKey app.schema/StateValue)
-          :examples $ []
           :schema $ quote UnionDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :states $ Map respo.schema/CoordKey app.schema/StateValue
             :messages $ List app.schema/Message
-          :examples $ []
           :schema $ quote StructDef
-        'Story $ %{} 'CodeEntry (:doc |)
+        'Story $ %{} 'CodeEntry
           :code $ quote $ defstruct Story (:idx String) (:title String)
             :messages $ List app.schema/Message
-          :examples $ []
           :schema $ quote StructDef
-        'VoiceState $ %{} 'CodeEntry (:doc |)
+        'VoiceState $ %{} 'CodeEntry
           :code $ quote $ defstruct VoiceState (:content String) (:voice? Bool)
-          :examples $ []
           :schema $ quote StructDef
         'decode-message $ %{} 'CodeEntry
           :doc "|Checked legacy Map-to-Message decoder. Wrong field types are rejected rather than assumed from a schema."
@@ -766,7 +702,6 @@
                 {} (:author |) (:text |) (:code? false)
                 decode-map-as data $ Map Tag Dynamic
               , Message
-          :examples $ []
           :schema $ quote $ Fn Input (-> Message) (:generics Input)
         'decode-story $ %{} 'CodeEntry
           :doc "|Checked history decoder; normalize missing message code flags before recursively decoding Story and Message."
@@ -779,9 +714,8 @@
               decode-map-as
                 assoc fields :messages $ map messages decode-message
                 , Story
-          :examples $ []
           :schema $ quote $ Fn Input (-> Story) (:generics Input)
-        'decode-story-edn $ %{} 'CodeEntry (:doc |)
+        'decode-story-edn $ %{} 'CodeEntry
           :code $ quote $ defn decode-story-edn (value)
             let
                 str-field $ fn (m key)
@@ -828,9 +762,8 @@
                           _ $ raise "|Expected map for story message"
                     Story :idx (str-field m |idx) :title (str-field m |title) :messages messages
                 _ $ raise "|Expected map for story EDN"
-          :examples $ []
           :schema $ quote $ Fn EdnValue (-> Story)
-        'decode-story-json $ %{} 'CodeEntry (:doc |)
+        'decode-story-json $ %{} 'CodeEntry
           :code $ quote $ defn decode-story-json (value)
             let
                 str-field $ fn (m key)
@@ -873,20 +806,18 @@
                           _ $ raise "|Expected object for story message"
                     Story :idx (str-field m |idx) :title (str-field m |title) :messages messages
                 _ $ raise "|Expected object for story JSON"
-          :examples $ []
           :schema $ quote $ Fn JsonValue (-> Story)
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :states
               {} $ :cursor $ []
               , :messages $ []
-          :examples $ []
           :schema $ quote Store
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema
     'app.updater $ %{} 'FileEntry
       :defs $ {} $ 'updater
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor s)
@@ -899,10 +830,8 @@
               (:clear)
                 assoc store :messages $ []
               (:swap-messages data) (assoc store :messages data)
-          :examples $ []
           :schema $ quote $ Fn schema/Store schema/Op String Number (-> schema/Store)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require
-            respo.cursor :refer $ update-state-tree
-            app.schema :as schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          respo.cursor :refer $ update-state-tree
+          app.schema :as schema
