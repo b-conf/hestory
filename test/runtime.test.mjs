@@ -176,7 +176,7 @@ test('Enter uses the actual keyboard host, prevents default and sends/clears wit
   let prevented = 0;
   try {
     globalThis.setTimeout = (fn, delay) => { assert.equal(typeof fn, 'function'); delays.push(delay); return 1; };
-    const callback = handlers(app.comp_input(map(t.cursor, c._$L_(t.input))), t.keydown)[0];
+    const callback = handlers(renderRoot(store), t.keydown)[0];
     callback(event({ event: { key: 'Enter', target: { value: 'Reply from target' }, preventDefault() { prevented++; } } }), dispatch);
     assert.equal(prevented, 1);
     assert.equal(operations.length, 2);

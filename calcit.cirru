@@ -3,9 +3,9 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
       :feature-policy $ {} $ :js-ffi :error
-      :modules $ [] |respo.calcit/ |respo-ui.calcit/ |respo-markdown.calcit/ |reel.calcit/ |respo-feather.calcit/ |js-ffi/
+      :modules $ []
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
@@ -79,14 +79,12 @@
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
-                states $ :states store
-                cursor $ decode-map-as
-                  .unwrap-or (get states :cursor) ([])
-                  List respo.schema/CoordKey
-                state $ decode-map-as
-                  .unwrap-or (get states :data) (app.schema/VoiceState :content | :voice? false)
-                  , app.schema/VoiceState
-                voice? $ :voice? state
+                states $ bind-states-op (:states store)
+                  fn (cursor next-state)
+                    fn-type $ Fn (List respo.schema/CoordKey) app.schema/ControlState (-> app.schema/Op) (:features :state)
+                    app.schema/Op :states cursor next-state
+                voice-slot $ use-state states app.schema/VoiceState $ app.schema/VoiceState :content | :voice? false
+                voice? $ :voice? $ .get voice-slot
                 messages $ :messages store
               div
                 {}
@@ -107,9 +105,12 @@
                         :color $ if voice? (hsl 240 60 60) (hsl 0 0 80)
                       :on-click $ fn (e d!)
                         fn-type $ Fn respo.schema/RespoEvent
-                          Fn app.schema/Op $ -> Unit
+                          Fn app.schema/Op (-> Unit) (:features :io :state)
                           -> Unit
-                        d! $ app.schema/Op :states cursor $ assoc state :voice? (not voice?)
+                          :features :io :state
+                        .set! voice-slot
+                          assoc (.get voice-slot) :voice? $ not voice?
+                          , d!
                 div
                   {} $ :class-name $ str-spaced css/expand css/column
                   memof1-call-nullary comp-header
@@ -137,11 +138,9 @@
                   , &unit
                 <> |Hestory $ {} $ :font-family ui/font-fancy
               comp-icon :trash
-                {} (:font-size 20)
+                {} (:size 20)
                   :color $ hsl 320 80 70
-                  :line-height |20px
-                  :vertical-align :middle
-                  :cursor :pointer
+                  :style $ {} (:line-height |20px) (:vertical-align :middle) (:cursor :pointer)
                 fn (e d!)
                   fn-type $ Fn respo.schema/RespoEvent
                     Fn app.schema/Op (-> Unit) (:features :io :state)
@@ -158,15 +157,8 @@
         'comp-input $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-input (states)
             let
-                state-branch $ decode-map-as states $ Map Dynamic Dynamic
-                cursor $ match (&map:get state-branch :cursor)
-                  (:some v)
-                    decode-map-as v $ List respo.schema/CoordKey
-                  (:none) ([])
-                state $ match (&map:get state-branch :data)
-                  (:some v) (decode-map-as v app.schema/InputState)
-                  (:none) (app.schema/InputState :content |)
-                content $ :content state
+                input-slot $ use-state states app.schema/InputState $ app.schema/InputState :content |
+                content $ :content $ .get input-slot
               div
                 {} $ :style $ .merge ui/row-middle
                   {} (:padding "|6px 10px")
@@ -176,15 +168,18 @@
                   :style $ .merge ui/textarea ui/expand $ {} (:height 40) (:line-height |24px) (:border :none)
                   :on-input $ fn (e d!)
                     fn-type $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
-                    d! $ app.schema/Op :states cursor $ assoc state :content
-                      expect-string |input.value $ :value e
+                      :features :io :state
+                    .set! input-slot
+                      app.schema/InputState :content $ expect-string |input.value $ :value e
+                      , d!
                   :autofocus true
                   :on-keydown $ fn (e d!)
                     fn-type $ Fn respo.schema/RespoEvent
-                      Fn app.schema/Op $ -> Unit
+                      Fn app.schema/Op (-> Unit) (:features :io :state)
                       -> Unit
+                      :features :io :state
                     let
                         event $ js-cast (:event e) 'app.comp.container/InputKeyboardEventHost
                         key $ .-key event
@@ -194,10 +189,10 @@
                           d! $ app.schema/Op :message $ app.schema/Message :author |Me :text
                             expect-string |input.target.value $ .-value target
                             , :code? false :floor None
-                        d! $ app.schema/Op :states cursor $ assoc state :content |
+                        .reset! input-slot d!
                         scroll-view!
                     , &unit
-          :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :js-ffi) (:open :decode)
+          :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :js-ffi)
         'comp-menu $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-menu (voice?)
             div
@@ -221,9 +216,9 @@
                           js/window.speechSynthesis.cancel
                           if voice? (read-content messages 0 d!) (swap-messages messages d!)
                       comp-icon :link
-                        {} (:font-size 14)
+                        {} (:size 14)
                           :color $ hsl 230 70 70
-                          :line-height |14px
+                          :style $ {} $ :line-height |14px
                         , nil
                       space-x 2
                       <> (str idx) style-ep-no
@@ -545,6 +540,7 @@
           |toml :as toml
           js-ffi.contract :refer $ expect-string
           reel.comp.reel :refer $ comp-typed-reel
+          respo.hooks :refer $ bind-states-op use-state
     'app.config $ %{} 'FileEntry
       :defs $ {}
         'api-target $ %{} 'CodeEntry
