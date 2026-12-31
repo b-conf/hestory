@@ -74,7 +74,7 @@
           :code $ quote $ defcomp comp-avatar (label)
             [] (effect-render-icon label)
               div $ {} $ :class-name style-avatar
-          :schema $ quote $ Fn String (-> respo.schema/Component)
+          :schema $ quote $ Fn String (-> respo.schema/Component) (:features :io :state)
         'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
@@ -153,7 +153,7 @@
                       .remove! $ js-cast node 'app.comp.container/AudioNodeHost
                   js/window.speechSynthesis.cancel
                   , &unit
-          :schema $ quote $ Fn (-> respo.schema/Component) (:features :js-ffi)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-input $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-input (states)
             let
@@ -192,7 +192,7 @@
                         .reset! input-slot d!
                         scroll-view!
                     , &unit
-          :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :js-ffi)
+          :schema $ quote $ Fn Branch (-> respo.schema/Component) (:generics Branch) (:features :io :js-ffi :state)
         'comp-menu $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-menu (voice?)
             div
@@ -229,7 +229,7 @@
                         str $ .len messages
                         , style-message-count
               space-y 80
-          :schema $ quote $ Fn Bool (-> respo.schema/Component) (:features :io :js-ffi)
+          :schema $ quote $ Fn Bool (-> respo.schema/Component) (:features :io :js-ffi :state)
         'comp-message $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-message (content)
             let
@@ -261,7 +261,7 @@
                             <> $ trim text
                         div ({})
                           comp-md text $ {}
-          :schema $ quote $ Fn app.schema/Message (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn app.schema/Message (-> respo.schema/Component) (:features :io :state)
         'comp-messages $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-messages (messages)
             div
@@ -280,7 +280,7 @@
                     :font-style :italic
                 , None
               space-y 80
-          :schema $ quote $ Fn (List app.schema/Message) (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn (List app.schema/Message) (-> respo.schema/Component) (:features :io :state)
         'decode-story-edn-text $ %{} 'CodeEntry
           :code $ quote $ defn decode-story-edn-text (text)
             match (edn:parse text)
@@ -329,13 +329,13 @@
         'memof1-call-nullary $ %{} 'CodeEntry
           :code $ quote $ defn memof1-call-nullary (f) (respo.memo/memo-comp-by :header f)
           :schema $ quote $ Fn
-            Fn $ -> respo.schema/Component
+            Fn (-> respo.schema/Component) (:features :io :state)
             -> respo.schema/Component
-            :features :state
+            :features :io :state
         'memof1-call-unary $ %{} 'CodeEntry
           :code $ quote $ defn memof1-call-unary (f arg) (respo.memo/memo-comp-by :header f arg)
           :schema $ quote $ Fn
-            Fn A (-> respo.schema/Component) (:features :io)
+            Fn A (-> respo.schema/Component) (:features :io :state)
             , A (-> respo.schema/Component) (:generics A) (:features :io :state)
         'read-content $ %{} 'CodeEntry
           :code $ quote $ defn read-content (messages idx d!)
